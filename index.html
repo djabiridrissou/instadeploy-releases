@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fr" data-mode="still">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>instadeploy · Déployer, instantanément</title>
+<meta name="description" content="Votre machine construit, le serveur ne fait que tirer, la prod ne bouge qu'avec votre accord. Un commit en recette en 30 s au lieu de 12 min.">
+<meta name="theme-color" content="#070c12">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="instadeploy · Déployer, instantanément">
+<meta property="og:description" content="Votre machine construit. Le serveur ne fait que tirer. La prod ne bouge qu'avec votre accord.">
+<meta property="og:image" content="assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/landing.css">
+<script defer src="assets/landing.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="mk-g" cx=".38" cy=".36" r=".72">
+      <stop offset="0" stop-color="#fffaf0"/><stop offset=".16" stop-color="#9ff7dc"/><stop offset=".46" stop-color="#3fc9a2"/><stop offset=".86" stop-color="#0d3a35"/><stop offset="1" stop-color="#070c12"/>
+    </radialGradient>
+    <symbol id="mk" viewBox="0 0 40 32">
+      <circle cx="14" cy="18" r="13" fill="url(#mk-g)"/>
+      <circle cx="14" cy="18" r="12.5" fill="none" stroke="#c9fbe9" stroke-opacity=".45"/>
+      <circle cx="33" cy="5" r="3.6" fill="#62f1c6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main" data-i18n="skip">Aller au contenu</a>
+<canvas class="orb-canvas" aria-hidden="true"></canvas>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="nav" data-nav>
+  <a class="brand" href="#top" aria-label="instadeploy">
+    <svg class="brand-mk" aria-hidden="true"><use href="#mk"/></svg>
+    <span class="brand-wm">instadeploy</span>
+  </a>
+  <nav class="nav-links" aria-label="Principale" data-i18n-aria="nav.aria">
+    <a href="#trajet" data-i18n="nav.how">Le trajet</a>
+    <a href="#preuves" data-i18n="nav.proof">Preuves</a>
+    <a href="docs/index.html" data-i18n="nav.docs">Docs</a>
+  </nav>
+  <div class="nav-end">
+    <div class="lang" role="group" aria-label="Langue" data-i18n-aria="lang.aria">
+      <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="btn btn--sm" href="#installer" data-i18n="cta">Installer</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 1 · le pouls : la sphère calme, la promesse, le CTA -->
+  <section class="hero" id="top" aria-labelledby="hero-t">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="hero.eyebrow">v0.6 · macOS et Linux · binaires signés</p>
+        <h1 id="hero-t" class="display" data-i18n="hero.title"><span class="ln"><span>Déployer,</span></span><span class="ln"><span>instanta&shy;nément.</span></span></h1>
+        <p class="lead" data-i18n="hero.lead">Votre machine construit. Le serveur ne fait que tirer. La prod ne bouge qu'avec votre accord.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#installer" data-i18n="cta">Installer</a>
+          <a class="link-arrow" href="#trajet" data-i18n="hero.how">Voir le trajet</a>
+        </div>
+        <div class="cmd cmd--hero">
+          <code><span class="p" aria-hidden="true">$</span><span data-copy-src>brew install djabiridrissou/tap/instadeploy</span></code>
+          <button type="button" class="copy" data-copy data-i18n="copy">copier</button>
+        </div>
+      </div>
+      <div class="hero-orb">
+        <div class="orb" data-anchor="hero" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · la fièvre : la sphère chauffe, la file s'allonge, l'horloge tourne -->
+  <section class="fever" id="fievre" aria-labelledby="fever-t" data-pin="fever">
+    <div class="pinbox wrap">
+      <h2 id="fever-t" class="eyebrow eyebrow--ember" data-i18n="fever.eyebrow">Aujourd'hui, sans instadeploy</h2>
+      <ol class="says">
+        <li class="say" data-i18n="fever.1"><span class="ln"><span>Un commit.</span></span><span class="ln"><span>Douze minutes d'attente.</span></span></li>
+        <li class="say" data-i18n="fever.2"><span class="ln"><span>La CI fait la queue.</span></span><span class="ln"><span>Quota : zéro.</span></span></li>
+        <li class="say" data-i18n="fever.3"><span class="ln"><span>Et le serveur de prod</span></span><span class="ln"><span>construit lui-même.</span></span></li>
+      </ol>
+      <div class="fever-orb">
+        <div class="orb orb--ember" data-anchor="fever" aria-hidden="true"></div>
+      </div>
+      <dl class="hud">
+        <div><dt data-i18n="fever.k1">temps de déploiement</dt><dd data-hud="timer">12:18</dd></div>
+        <div><dt data-i18n="fever.k2">file de la CI</dt><dd data-hud="queue">20</dd></div>
+        <div><dt data-i18n="fever.k3">charge du serveur</dt><dd data-hud="load">31</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 3 · respirez : la sphère expire et redevient menthe -->
+  <section class="breathe" id="respirez" aria-labelledby="breathe-t">
+    <div class="wrap breathe-in">
+      <div class="breathe-orb">
+        <div class="orb" data-anchor="breathe" aria-hidden="true"></div>
+      </div>
+      <h2 id="breathe-t" class="display display--2 rv" data-i18n="breathe.title"><span class="ln"><span>Respirez.</span></span></h2>
+      <p class="lead rv" data-i18n="breathe.lead">instadeploy sépare ce que la CI mélangeait : construire ici, tirer là-bas, décider vous-même.</p>
+    </div>
+  </section>
+
+  <!-- 4 · le trajet : la sphère se condense en digest et traverse les quatre étapes -->
+  <section class="journey" id="trajet" aria-labelledby="journey-t" data-pin="journey">
+    <div class="pinbox wrap">
+      <header class="sec-head">
+        <p class="eyebrow" data-i18n="journey.eyebrow">Le trajet</p>
+        <h2 id="journey-t" class="display display--2" data-i18n="journey.title"><span class="ln"><span>Un digest voyage.</span></span><span class="ln"><span>Le serveur ne construit jamais.</span></span></h2>
+      </header>
+      <div class="track">
+        <div class="rail" aria-hidden="true"><span class="rail-fill"></span></div>
+        <span class="digest" aria-hidden="true"></span>
+        <ol class="stations">
+          <li class="st">
+            <span class="node" data-anchor="journey" aria-hidden="true"></span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="11" rx="1.5"/><path d="M2 19h20"/></svg>
+            <h3 data-i18n="st1.t">Votre machine construit</h3>
+            <p class="metric">build + push · 17 s</p>
+            <p class="st-d" data-i18n="st1.d">Votre Mac, un worker, ou GitHub quand il répond.</p>
+          </li>
+          <li class="st">
+            <span class="node" aria-hidden="true"></span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6"/><path d="M9 15.5 7.5 21l4.5-2 4.5 2-1.5-5.5"/><path d="m9.5 10 1.8 1.8 3.2-3.4"/></svg>
+            <h3 data-i18n="st2.t">Un digest signé</h3>
+            <p class="metric">sha256:d2193d7a</p>
+            <p class="st-d" data-i18n="st2.d">Signé avec cosign. C'est lui qu'on promeut, jamais un rebuild.</p>
+          </li>
+          <li class="st">
+            <span class="node" aria-hidden="true"></span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+            <h3 data-i18n="st3.t">Seul le neuf voyage</h3>
+            <p class="metric" data-i18n="st3.m">594 Mo → 3 Mo</p>
+            <span class="layers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="new"></i></span>
+            <p class="st-d" data-i18n="st3.d">Les couches déjà sur le serveur restent où elles sont.</p>
+          </li>
+          <li class="st">
+            <span class="node" aria-hidden="true"></span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="7" rx="1.5"/><rect x="3.5" y="13" width="17" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
+            <h3 data-i18n="st4.t">Le serveur tire</h3>
+            <p class="metric"><span class="tick">pull</span> · <span class="tick">up</span> · <span class="tick" data-i18n="st4.ok">santé ok</span></p>
+            <p class="st-d" data-i18n="st4.d">Bascule en 12 s. Une connexion ssh, sans sudo.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · recette puis prod : le même digest, l'humain décide -->
+  <section class="envs" id="prod" aria-labelledby="envs-t">
+    <div class="wrap">
+      <header class="sec-head rv">
+        <p class="eyebrow" data-i18n="envs.eyebrow">Recette, puis prod</p>
+        <h2 id="envs-t" class="display display--2" data-i18n="envs.title"><span class="ln"><span>La recette d'abord.</span></span><span class="ln"><span>La prod, c'est vous.</span></span></h2>
+      </header>
+      <div class="envs-grid" data-envs>
+        <article class="card card--env rv">
+          <header class="card-h">
+            <span class="env-name" data-i18n="envs.recette">recette</span>
+            <span class="status"><span class="pulse" aria-hidden="true"></span><span data-i18n="envs.live">en ligne</span></span>
+          </header>
+          <p class="url">https://recette.votre-app.com</p>
+          <p class="chip-row"><span class="chip chip--digest" data-chip>d2193d7a</span><span class="muted" data-i18n="envs.auto">à chaque push, sans confirmation</span></p>
+        </article>
+        <article class="card card--term rv" aria-label="Terminal" data-i18n-aria="envs.term">
+          <header class="card-h">
+            <span class="env-name">prod</span>
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </header>
+          <pre class="term"><code><span class="t-l"><span class="t-p">$</span> instadeploy promote prod --from recette</span>
+<span class="t-l t-m" data-i18n="envs.t2">même digest que la recette : d2193d7a</span>
+<span class="t-l">type 'prod' to continue: <span class="t-in" data-type>prod</span></span>
+<span class="t-l t-ok" data-i18n="envs.t4">✓ prod basculée en 12 s · jamais reconstruit</span></code></pre>
+          <p class="chip-row chip-row--end"><span class="chip chip--digest chip--target" data-chip-target>d2193d7a</span></p>
+        </article>
+      </div>
+      <p class="rollback rv" data-i18n="envs.rollback">Un souci ? <code>instadeploy rollback prod</code> : le digest d'avant revient en 20 s.</p>
+    </div>
+  </section>
+
+  <!-- 6 · preuves : tout ce qui mesurait des minutes se compte en secondes -->
+  <section class="proofs" id="preuves" aria-labelledby="proofs-t">
+    <div class="wrap">
+      <header class="sec-head rv">
+        <p class="eyebrow" data-i18n="proofs.eyebrow">Mesuré, pas promis</p>
+        <h2 id="proofs-t" class="display display--2" data-i18n="proofs.title"><span class="ln"><span>Les mêmes projets,</span></span><span class="ln"><span>avant et après.</span></span></h2>
+      </header>
+      <ul class="figs">
+        <li class="fig rv">
+          <span class="was"><s>12:18</s></span>
+          <strong class="now" data-count="30" data-fmt="clock">00:30</strong>
+          <span class="lbl" data-i18n="p1">womola · un commit jusqu'à la recette (min:s)</span>
+        </li>
+        <li class="fig rv">
+          <span class="was"><s>2 h 35</s></span>
+          <strong class="now" data-count="86" data-fmt="clock">01:26</strong>
+          <span class="lbl" data-i18n="p2">vovoscan · du push à la prod (min:s)</span>
+        </li>
+        <li class="fig rv">
+          <span class="was"><s data-i18n="p3.was">594 Mo</s></span>
+          <strong class="now" data-count="3" data-from="594" data-unit="mb"><span data-n>3</span><span class="u" data-i18n="u.mb"> Mo</span></strong>
+          <span class="lbl" data-i18n="p3">envoyés pour un commit Python</span>
+        </li>
+        <li class="fig rv">
+          <span class="was"><s data-i18n="p4.was">chaque déploiement</s></span>
+          <strong class="now" data-count="0" data-from="12">0</strong>
+          <span class="lbl" data-i18n="p4">build sur le serveur de prod</span>
+        </li>
+      </ul>
+      <p class="note rv" data-i18n="proofs.note">Mesuré sur womola (VPS Hostinger) et vovoscan (AWS), novembre 2026.</p>
+      <div class="cta-row rv">
+        <a class="btn" href="#installer" data-i18n="cta">Installer</a>
+        <a class="link-arrow link-arrow--doc" href="docs/index.html" data-i18n="proofs.docs">Lire la doc</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · l'agent : la sphère devient l'indicateur de Claude -->
+  <section class="agent" id="agent" aria-labelledby="agent-t">
+    <div class="wrap agent-grid">
+      <div class="agent-copy">
+        <p class="eyebrow rv" data-i18n="agent.eyebrow">Pour les agents</p>
+        <h2 id="agent-t" class="display display--2 rv" data-i18n="agent.title"><span class="ln"><span>Dites « déploie ».</span></span><span class="ln"><span>Claude fait le reste.</span></span></h2>
+        <p class="lead rv" data-i18n="agent.lead">Claude Code et Cursor, par MCP. Une commande pour brancher : <code>instadeploy agent setup</code>. La prod reste humaine.</p>
+      </div>
+      <div class="chat rv" data-chat role="group" aria-label="Exemple de conversation" data-i18n-aria="agent.aria">
+        <p class="msg msg--me" data-i18n="agent.m1">déploie</p>
+        <p class="msg msg--ai"><span class="ai-dot" aria-hidden="true"></span><span data-i18n="agent.m2">Construit sur ton Mac. Recette en ligne : https://recette.votre-app.com</span></p>
+        <p class="msg msg--ai"><span class="ai-dot" aria-hidden="true"></span><span data-i18n="agent.m3">Pour la prod : ouvre le tableau de bord, clique « Mettre en prod » et tape prod.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · installer : la sphère revient, calme, au-dessus de deux lignes -->
+  <section class="install" id="installer" aria-labelledby="install-t">
+    <div class="wrap install-in">
+      <div class="install-orb">
+        <div class="orb" data-anchor="finale" aria-hidden="true"></div>
+      </div>
+      <h2 id="install-t" class="display display--2 rv" data-i18n="install.title"><span class="ln"><span>Deux lignes.</span></span></h2>
+      <div class="tabs rv" data-tabs>
+        <div class="tab-list" role="tablist" aria-label="Méthode d'installation" data-i18n-aria="install.aria">
+          <button type="button" role="tab" id="tab-brew" aria-controls="pane-brew" aria-selected="true">Homebrew</button>
+          <button type="button" role="tab" id="tab-sh" aria-controls="pane-sh" aria-selected="false" tabindex="-1">Script</button>
+        </div>
+        <div class="cmd" role="tabpanel" id="pane-brew" aria-labelledby="tab-brew">
+          <code><span class="p" aria-hidden="true">$</span><span data-copy-src>brew install djabiridrissou/tap/instadeploy</span></code>
+          <button type="button" class="copy" data-copy data-i18n="copy">copier</button>
+        </div>
+        <div class="cmd" role="tabpanel" id="pane-sh" aria-labelledby="tab-sh" hidden>
+          <code><span class="p" aria-hidden="true">$</span><span data-copy-src>curl -fsSL https://raw.githubusercontent.com/djabiridrissou/instadeploy-releases/main/get.sh | sh</span></code>
+          <button type="button" class="copy" data-copy data-i18n="copy">copier</button>
+        </div>
+        <div class="cmd">
+          <code><span class="p" aria-hidden="true">$</span><span data-copy-src data-i18n="install.l2">cd mon-projet &amp;&amp; instadeploy up</span></code>
+          <button type="button" class="copy" data-copy data-i18n="copy">copier</button>
+        </div>
+      </div>
+      <p class="note rv" data-i18n="install.note">Sans serveur, recette et prod tournent sur votre machine. Avec un serveur : <code>instadeploy up user@host</code>.</p>
+      <p class="meta rv" data-i18n="install.meta">macOS et Linux · amd64 et arm64 · signé avec cosign · Apache 2.0</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="#top" aria-label="instadeploy">
+      <svg class="brand-mk" aria-hidden="true"><use href="#mk"/></svg>
+      <span class="brand-wm">instadeploy</span>
+    </a>
+    <p class="foot-tag" data-i18n="foot.tag">Déployer, instantanément.</p>
+    <nav class="foot-links" aria-label="Pied de page" data-i18n-aria="foot.aria">
+      <a href="docs/index.html" data-i18n="nav.docs">Docs</a>
+      <a href="https://github.com/djabiridrissou/instadeploy-releases/releases" data-i18n="foot.releases">Versions</a>
+      <a href="services.html" data-i18n="foot.services">Services</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="dock" data-dock>
+  <a class="btn btn--block" href="#installer" data-i18n="cta">Installer</a>
+</div>
+</body>
+</html>

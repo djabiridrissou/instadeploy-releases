@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>instadeploy · Architecture</title>
+<meta name="description" data-i18n-content="meta" content="How instadeploy works: five foundations, the overview schematic, what happens when GitHub runs out of minutes, the layer-order lesson, the technical choices.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070c12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.42' cy='.38' r='.62'%3E%3Cstop offset='0' stop-color='%23fff1dc'/%3E%3Cstop offset='.38' stop-color='%2362f1c6'/%3E%3Cstop offset='1' stop-color='%23070c12'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='32' height='32' fill='%23070c12'/%3E%3Ccircle cx='16' cy='16' r='14' fill='%2362f1c6' opacity='.16'/%3E%3Ccircle cx='16' cy='16' r='9' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="../index.html">instadeploy</a>
+  <nav aria-label="Top">
+    <div class="lang" role="group" data-i18n-aria="aria.lang" aria-label="Language">
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <span class="dot" aria-hidden="true">·</span>
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <a href="index.html" data-i18n="nav.docs">Docs</a>
+    <a href="https://github.com/djabiridrissou/instadeploy-releases" data-i18n="nav.github">GitHub</a>
+  </nav>
+</header>
+
+<main class="doc">
+  <nav class="rail" aria-label="Documentation">
+    <span class="k" data-i18n="rail.k">Docs</span>
+    <a href="index.html" data-i18n="rail.start">Five minutes</a>
+    <a href="cli.html" data-i18n="rail.cli">CLI</a>
+    <a href="mcp.html" data-i18n="rail.mcp">MCP</a>
+    <a href="architecture.html" aria-current="page" data-i18n="rail.arch">Architecture</a>
+    <a href="../services.html" data-i18n="rail.services">Services</a>
+    <a class="ext" href="https://github.com/djabiridrissou/instadeploy-releases" data-i18n="rail.github">GitHub</a>
+  </nav>
+
+  <article class="page">
+    <span class="kicker" data-i18n="kicker">Server</span>
+    <h1>Architecture</h1>
+    <p class="lede" data-i18n="lede">Nothing new at the bottom of the stack: BuildKit, an OCI registry, cosign, compose. Everything is in the assembly, and in one rule: the server never builds.</p>
+
+    <section id="foundations">
+      <h2 data-i18n="fo.h">Five foundations</h2>
+      <div class="cards">
+        <div class="card">
+          <span class="n">01</span>
+          <h3 data-i18n="f1.h">Everything is content-addressed</h3>
+          <p data-i18n="f1.p">Each build step is hashed by its inputs. A hash already in the cache is never replayed. BuildKit, cache exported to an OCI registry.</p>
+        </div>
+        <div class="card">
+          <span class="n">02</span>
+          <h3 data-i18n="f2.h">The delta, never the image</h3>
+          <p data-i18n-html="f2.p">The target only receives the layers it lacks. <code>build</code> measures that delta before the switch and names the layer responsible.</p>
+        </div>
+        <div class="card">
+          <span class="n">03</span>
+          <h3 data-i18n="f3.h">Compute is fungible</h3>
+          <p data-i18n="f3.p">Your Mac, GitHub Actions, a build VPS: the cheapest worker available builds. At zero quota, the GitHub worker steps aside.</p>
+        </div>
+        <div class="card">
+          <span class="n">04</span>
+          <h3 data-i18n="f4.h">Promote, never rebuild</h3>
+          <p data-i18n="f4.p">An env is a pointer to signed digests, in a YAML versioned in git. Recette and prod run the same artifact; rollback is the previous pointer.</p>
+        </div>
+        <div class="card">
+          <span class="n">05</span>
+          <h3 data-i18n="f5.h">Targets pull</h3>
+          <p data-i18n="f5.p">A Go agent on each server reconciles the desired state. No inbound ssh, no sudo, works behind a NAT. The prod server never builds.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview">
+      <h2 data-i18n="ov.h">Overview</h2>
+      <div class="schema" data-i18n-aria="ov.aria" aria-label="Overview: the developer or agent drives a controller; workers build and push; the registry holds the images; the target agent pulls the desired state and the layers.">
+        <div class="box b-dev"><b data-i18n="sc.dev">Developer · AI agent</b><span data-i18n="sc.dev.s">CLI or MCP, same verbs</span></div>
+        <div class="arr a1"><span data-i18n="sc.a1">build · promote · rollback · status</span></div>
+        <div class="box b-ctrl"><b data-i18n="sc.ctrl">Controller</b><span data-i18n="sc.ctrl.s">scheduler · policies · desired state</span></div>
+        <div class="arr a2"><span class="fwd" data-i18n="sc.a2a">build graph</span><span class="back" data-i18n="sc.a2b">signed digest</span></div>
+        <div class="box b-work"><b data-i18n="sc.work">Workers</b><span data-i18n="sc.work.s">Mac · GitHub Actions · build VPS</span></div>
+        <div class="arr a3"><span data-i18n="sc.a3">writes envs/*.yaml in git</span></div>
+        <div class="arr a4"><span data-i18n="sc.a4">delta layers</span></div>
+        <div class="box b-reg"><b data-i18n="sc.reg">OCI registry</b><span data-i18n="sc.reg.s">GHCR · Zot · a mirror</span></div>
+        <div class="arr a5"><span class="back" data-i18n="sc.a5">pulls the desired state and the layers</span></div>
+        <div class="box tgt b-tgt"><b data-i18n="sc.tgt">Target agent</b><span data-i18n="sc.tgt.s">VPS · health gate → switch, or rollback</span><i data-i18n="sc.tgt.i">never builds</i></div>
+      </div>
+    </section>
+
+    <section id="github">
+      <h2 data-i18n="gh.h">When GitHub runs out of minutes</h2>
+      <ul class="chain">
+        <li data-i18n="g1">The GitHub worker reads the billing API: zero minutes. It declares itself unavailable.</li>
+        <li data-i18n="g2">The build runs on the Mac, or on the build VPS.</li>
+        <li data-i18n="g3">The signed artifact is published anyway: GHCR package, GitHub Release. REST API, outside the Actions quota.</li>
+        <li data-i18n="g4">Prod is updated. Tag, release, digest: the GitHub ledger stays complete.</li>
+        <li data-i18n-html="g5">Jobs marked <code>attest: github</code> wait in a queue.</li>
+        <li data-i18n="g6">When the quota returns, they replay and re-attest.</li>
+        <li class="end" data-i18n="g7">The cycle never waited.</li>
+      </ul>
+    </section>
+
+    <section id="delta">
+      <h2 data-i18n="de.h">The delta is never better than the Dockerfile</h2>
+      <ul class="figures">
+        <li>
+          <strong class="fig"><span class="was">594 MB</span><span class="arrow" aria-hidden="true">→</span><span class="vh">to</span>3 MB</strong>
+          <span class="lbl" data-i18n="de.lbl">one pure-Python commit on vovoscan, pushed</span>
+        </li>
+      </ul>
+      <p style="margin-top:24px" data-i18n-html="de.p">A layer's cache key includes its parents. With <code>COPY src</code> above <code>apt</code> and <code>pip install torch</code>, every commit rebuilt those heavy layers. Reordered, the same commit pushes 3 MB. <code>build</code> names the first changed instruction in <code>invalidation</code>.</p>
+      <div class="order">
+        <div><b data-i18n="de.before">Before</b><pre><span class="hot">COPY src /app/src</span>
+RUN apt-get install -y ffmpeg
+RUN pip install torch</pre></div>
+        <div><b data-i18n="de.after">After</b><pre>RUN apt-get install -y ffmpeg
+RUN pip install torch
+<span class="ok">COPY src /app/src</span></pre></div>
+      </div>
+    </section>
+
+    <section id="choices">
+      <h2 data-i18n="ch.h">Choices</h2>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr>
+            <th data-i18n="th.need">Need</th>
+            <th data-i18n="th.choice">Choice</th>
+            <th data-i18n="th.why">Why</th>
+          </tr></thead>
+          <tbody>
+            <tr><td data-i18n="c1.n">Build graph and cache</td><td>BuildKit</td><td data-i18n="c1.w">Proven, native OCI cache, multi-platform</td></tr>
+            <tr><td data-i18n="c2.n">Artifact ledger</td><td data-i18n="c2.c">OCI registry (GHCR, Zot)</td><td data-i18n="c2.w">Free, universal, outside the Actions quota</td></tr>
+            <tr><td data-i18n="c3.n">Signature</td><td>cosign</td><td data-i18n="c3.w">Sigstore standard, keyless possible</td></tr>
+            <tr><td data-i18n="c4.n">Target agent</td><td data-i18n="c4.c">Go, one static binary</td><td data-i18n="c4.w">Zero dependency on the VPS, no sudo</td></tr>
+            <tr><td data-i18n="c5.n">Controller, CLI, MCP</td><td data-i18n="c5.c">Go, same core</td><td data-i18n="c5.w">One binary, three façades</td></tr>
+            <tr><td data-i18n="c6.n">Desired state</td><td data-i18n="c6.c">YAML in git</td><td data-i18n="c6.w">Diffable, auditable, git revert is a rollback</td></tr>
+            <tr><td data-i18n="c7.n">First target</td><td>docker compose</td><td data-i18n="c7.w">What the servers already run. Kubernetes later</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <nav class="doors" aria-label="Next">
+      <a href="index.html" data-i18n="door.start">Five minutes</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="mcp.html" data-i18n="door.mcp">MCP</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="foot">
+  <div>instadeploy · Apache 2.0 · Kora-HR</div>
+  <nav aria-label="Footer">
+    <a href="index.html" data-i18n="footer.docs">docs</a>
+    <a href="../services.html" data-i18n="footer.services">services</a>
+  </nav>
+</footer>
+
+<script>
+window.I18N_PAGE = {
+  fr: {
+    title:'instadeploy · Architecture',
+    meta:'Comment instadeploy fonctionne : cinq fondations, le schéma d’ensemble, ce qui se passe quand GitHub n’a plus de minutes, la leçon de l’ordre des couches, les choix techniques.',
+    kicker:'Serveur',
+    lede:'Rien d’inventé en bas de la pile : BuildKit, un registre OCI, cosign, compose. Tout est dans l’assemblage, et dans une règle : le serveur ne construit jamais.',
+    'fo.h':'Cinq fondations',
+    'f1.h':'Tout est adressé par contenu',
+    'f1.p':'Chaque étape du build est hashée par ses entrées. Un hash déjà en cache n’est jamais rejoué. BuildKit, cache exporté dans un registre OCI.',
+    'f2.h':'Le delta, jamais l’image',
+    'f2.p':'La cible ne reçoit que les couches qu’elle n’a pas. <code>build</code> mesure ce delta avant la bascule et nomme la couche responsable.',
+    'f3.h':'Le calcul est fongible',
+    'f3.p':'Votre Mac, GitHub Actions, un VPS de build : le worker disponible le moins cher construit. À quota zéro, le worker GitHub s’efface.',
+    'f4.h':'On promeut, on ne rebuild pas',
+    'f4.p':'Un env est un pointeur vers des digests signés, dans un YAML versionné dans git. Recette et prod exécutent le même artefact ; le rollback est le pointeur précédent.',
+    'f5.h':'Les cibles tirent',
+    'f5.p':'Un agent Go sur chaque serveur réconcilie l’état désiré. Pas de ssh entrant, pas de sudo, marche derrière un NAT. Le serveur de prod ne construit jamais.',
+    'ov.h':'Vue d’ensemble',
+    'ov.aria':'Vue d’ensemble : le développeur ou l’agent pilote un contrôleur ; les workers construisent et poussent ; le registre garde les images ; l’agent cible tire l’état désiré et les couches.',
+    'sc.dev':'Développeur · agent IA', 'sc.dev.s':'CLI ou MCP, mêmes verbes',
+    'sc.a1':'build · promote · rollback · status',
+    'sc.ctrl':'Contrôleur', 'sc.ctrl.s':'ordonnanceur · politiques · état désiré',
+    'sc.a2a':'graphe de build', 'sc.a2b':'digest signé',
+    'sc.work':'Workers', 'sc.work.s':'Mac · GitHub Actions · VPS de build',
+    'sc.a3':'écrit envs/*.yaml dans git',
+    'sc.a4':'couches delta',
+    'sc.reg':'Registre OCI', 'sc.reg.s':'GHCR · Zot · un miroir',
+    'sc.a5':'tire l’état désiré et les couches',
+    'sc.tgt':'Agent cible', 'sc.tgt.s':'VPS · gate de santé → bascule, ou rollback', 'sc.tgt.i':'ne construit jamais',
+    'gh.h':'Quand GitHub n’a plus de minutes',
+    'g1':'Le worker GitHub lit l’API de facturation : zéro minute. Il se déclare indisponible.',
+    'g2':'Le build part sur le Mac, ou sur le VPS de build.',
+    'g3':'L’artefact signé est publié quand même : package GHCR, Release GitHub. API REST, hors quota Actions.',
+    'g4':'La prod est mise à jour. Tag, release, digest : le journal GitHub reste complet.',
+    'g5':'Les jobs marqués <code>attest: github</code> attendent en file.',
+    'g6':'Quand le quota revient, ils se rejouent et re-certifient.',
+    'g7':'Le cycle n’a jamais attendu.',
+    'de.h':'Le delta n’est jamais meilleur que le Dockerfile',
+    'de.lbl':'un commit Python pur sur vovoscan, poussé',
+    'de.p':'La clé de cache d’une couche inclut ses parents. Avec <code>COPY src</code> avant <code>apt</code> et <code>pip install torch</code>, chaque commit reconstruisait ces couches lourdes. Réordonné, le même commit pousse 3 Mo. <code>build</code> nomme la première instruction modifiée dans <code>invalidation</code>.',
+    'de.before':'Avant', 'de.after':'Après',
+    'ch.h':'Choix',
+    'th.need':'Besoin', 'th.choice':'Choix', 'th.why':'Pourquoi',
+    'c1.n':'Graphe de build et cache', 'c1.w':'Éprouvé, cache OCI natif, multi-plateforme',
+    'c2.n':'Ledger d’artefacts', 'c2.c':'Registre OCI (GHCR, Zot)', 'c2.w':'Gratuit, universel, hors quota Actions',
+    'c3.n':'Signature', 'c3.w':'Standard Sigstore, keyless possible',
+    'c4.n':'Agent de cible', 'c4.c':'Go, un binaire statique', 'c4.w':'Zéro dépendance sur le VPS, sans sudo',
+    'c5.n':'Contrôleur, CLI, MCP', 'c5.c':'Go, même cœur', 'c5.w':'Un binaire, trois façades',
+    'c6.n':'État désiré', 'c6.c':'YAML dans git', 'c6.w':'Diffable, auditable, git revert est un rollback',
+    'c7.n':'Première cible', 'c7.w':'Ce que les serveurs font déjà tourner. Kubernetes plus tard',
+    'door.start':'Cinq minutes', 'door.mcp':'MCP', 'door.src':'document complet'
+  },
+  en: {
+    title:'instadeploy · Architecture',
+    meta:'How instadeploy works: five foundations, the overview schematic, what happens when GitHub runs out of minutes, the layer-order lesson, the technical choices.',
+    kicker:'Server',
+    lede:'Nothing new at the bottom of the stack: BuildKit, an OCI registry, cosign, compose. Everything is in the assembly, and in one rule: the server never builds.',
+    'fo.h':'Five foundations',
+    'f1.h':'Everything is content-addressed',
+    'f1.p':'Each build step is hashed by its inputs. A hash already in the cache is never replayed. BuildKit, cache exported to an OCI registry.',
+    'f2.h':'The delta, never the image',
+    'f2.p':'The target only receives the layers it lacks. <code>build</code> measures that delta before the switch and names the layer responsible.',
+    'f3.h':'Compute is fungible',
+    'f3.p':'Your Mac, GitHub Actions, a build VPS: the cheapest worker available builds. At zero quota, the GitHub worker steps aside.',
+    'f4.h':'Promote, never rebuild',
+    'f4.p':'An env is a pointer to signed digests, in a YAML versioned in git. Recette and prod run the same artifact; rollback is the previous pointer.',
+    'f5.h':'Targets pull',
+    'f5.p':'A Go agent on each server reconciles the desired state. No inbound ssh, no sudo, works behind a NAT. The prod server never builds.',
+    'ov.h':'Overview',
+    'ov.aria':'Overview: the developer or agent drives a controller; workers build and push; the registry holds the images; the target agent pulls the desired state and the layers.',
+    'sc.dev':'Developer · AI agent', 'sc.dev.s':'CLI or MCP, same verbs',
+    'sc.a1':'build · promote · rollback · status',
+    'sc.ctrl':'Controller', 'sc.ctrl.s':'scheduler · policies · desired state',
+    'sc.a2a':'build graph', 'sc.a2b':'signed digest',
+    'sc.work':'Workers', 'sc.work.s':'Mac · GitHub Actions · build VPS',
+    'sc.a3':'writes envs/*.yaml in git',
+    'sc.a4':'delta layers',
+    'sc.reg':'OCI registry', 'sc.reg.s':'GHCR · Zot · a mirror',
+    'sc.a5':'pulls the desired state and the layers',
+    'sc.tgt':'Target agent', 'sc.tgt.s':'VPS · health gate → switch, or rollback', 'sc.tgt.i':'never builds',
+    'gh.h':'When GitHub runs out of minutes',
+    'g1':'The GitHub worker reads the billing API: zero minutes. It declares itself unavailable.',
+    'g2':'The build runs on the Mac, or on the build VPS.',
+    'g3':'The signed artifact is published anyway: GHCR package, GitHub Release. REST API, outside the Actions quota.',
+    'g4':'Prod is updated. Tag, release, digest: the GitHub ledger stays complete.',
+    'g5':'Jobs marked <code>attest: github</code> wait in a queue.',
+    'g6':'When the quota returns, they replay and re-attest.',
+    'g7':'The cycle never waited.',
+    'de.h':'The delta is never better than the Dockerfile',
+    'de.lbl':'one pure-Python commit on vovoscan, pushed',
+    'de.p':'A layer’s cache key includes its parents. With <code>COPY src</code> above <code>apt</code> and <code>pip install torch</code>, every commit rebuilt those heavy layers. Reordered, the same commit pushes 3 MB. <code>build</code> names the first changed instruction in <code>invalidation</code>.',
+    'de.before':'Before', 'de.after':'After',
+    'ch.h':'Choices',
+    'th.need':'Need', 'th.choice':'Choice', 'th.why':'Why',
+    'c1.n':'Build graph and cache', 'c1.w':'Proven, native OCI cache, multi-platform',
+    'c2.n':'Artifact ledger', 'c2.c':'OCI registry (GHCR, Zot)', 'c2.w':'Free, universal, outside the Actions quota',
+    'c3.n':'Signature', 'c3.w':'Sigstore standard, keyless possible',
+    'c4.n':'Target agent', 'c4.c':'Go, one static binary', 'c4.w':'Zero dependency on the VPS, no sudo',
+    'c5.n':'Controller, CLI, MCP', 'c5.c':'Go, same core', 'c5.w':'One binary, three façades',
+    'c6.n':'Desired state', 'c6.c':'YAML in git', 'c6.w':'Diffable, auditable, git revert is a rollback',
+    'c7.n':'First target', 'c7.w':'What the servers already run. Kubernetes later',
+    'door.start':'Five minutes', 'door.mcp':'MCP', 'door.src':'full document'
+  }
+};
+</script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

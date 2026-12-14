@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>instadeploy · MCP</title>
+<meta name="description" data-i18n-content="meta" content="instadeploy for Claude Code and Cursor: agent setup, the six MCP tools and their inputs, the three rules an agent cannot bypass, the skill.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070c12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.42' cy='.38' r='.62'%3E%3Cstop offset='0' stop-color='%23fff1dc'/%3E%3Cstop offset='.38' stop-color='%2362f1c6'/%3E%3Cstop offset='1' stop-color='%23070c12'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='32' height='32' fill='%23070c12'/%3E%3Ccircle cx='16' cy='16' r='14' fill='%2362f1c6' opacity='.16'/%3E%3Ccircle cx='16' cy='16' r='9' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="../index.html">instadeploy</a>
+  <nav aria-label="Top">
+    <div class="lang" role="group" data-i18n-aria="aria.lang" aria-label="Language">
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <span class="dot" aria-hidden="true">·</span>
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <a href="index.html" data-i18n="nav.docs">Docs</a>
+    <a href="https://github.com/djabiridrissou/instadeploy-releases" data-i18n="nav.github">GitHub</a>
+  </nav>
+</header>
+
+<main class="doc">
+  <nav class="rail" aria-label="Documentation">
+    <span class="k" data-i18n="rail.k">Docs</span>
+    <a href="index.html" data-i18n="rail.start">Five minutes</a>
+    <a href="cli.html" data-i18n="rail.cli">CLI</a>
+    <a href="mcp.html" aria-current="page" data-i18n="rail.mcp">MCP</a>
+    <a href="architecture.html" data-i18n="rail.arch">Architecture</a>
+    <a href="../services.html" data-i18n="rail.services">Services</a>
+    <a class="ext" href="https://github.com/djabiridrissou/instadeploy-releases" data-i18n="rail.github">GitHub</a>
+  </nav>
+
+  <article class="page">
+    <span class="kicker" data-i18n="kicker">Agents</span>
+    <h1>MCP</h1>
+    <p class="lede" data-i18n="lede">No chatbot: you already have one. instadeploy registers as an MCP server in Claude Code or Cursor, with the same engine and the same guard rails as the CLI.</p>
+
+    <section id="setup">
+      <h2 data-i18n="su.h">Setup</h2>
+      <div class="cmd">
+        <code><span class="p" aria-hidden="true">$</span>instadeploy agent setup</code>
+        <button type="button" class="copy">copy</button>
+      </div>
+      <p class="note" style="margin:12px 0 20px" data-i18n-html="su.p">Writes <code>.mcp.json</code> in the project, shared through git. Runs <code>claude mcp add</code> when Claude Code is installed, <code>--cursor</code> writes <code>.cursor/mcp.json</code>, and the skill lands in <code>.claude/skills/instadeploy/SKILL.md</code>.</p>
+      <div class="cmd block">
+<pre><span class="c">// .mcp.json</span>
+{
+  "mcpServers": {
+    "instadeploy": { "command": "instadeploy", "args": ["mcp", "--app", "boutique"] }
+  }
+}</pre>
+        <button type="button" class="copy">copy</button>
+      </div>
+    </section>
+
+    <section id="tools">
+      <h2 data-i18n="tl.h">The six tools</h2>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr>
+            <th data-i18n="th.tool">Tool</th>
+            <th data-i18n="th.in">Inputs</th>
+            <th data-i18n="th.out">Output</th>
+          </tr></thead>
+          <tbody>
+            <tr><td><code>build</code></td><td class="wrap mono">env · services · ref · worker · dry_run</td><td data-i18n-html="t.build"><code>services{}</code> with digests, <code>delta_bytes</code>, <code>cache_hit_ratio</code>, <code>invalidation</code></td></tr>
+            <tr><td><code>promote</code></td><td class="wrap mono">env + from_env | commit | tag · services · reason · approve · dry_run</td><td data-i18n-html="t.promote"><code>previous</code>, <code>artifacts</code>, <code>switched_in_ms</code>, <code>healthcheck</code>, <code>plan[]</code></td></tr>
+            <tr><td><code>rollback</code></td><td class="wrap mono">env · to_commit | to_tag · services · dry_run</td><td data-i18n-html="t.rollback">Same report as <code>promote</code></td></tr>
+            <tr><td><code>status</code></td><td class="wrap mono">env · remote · history</td><td data-i18n-html="t.status">Per env <code>desired</code>, <code>running</code>, <code>drift</code>, <code>health</code>; <code>workers[]</code>; <code>history[]</code></td></tr>
+            <tr><td><code>logs</code></td><td class="wrap mono">env · services · since · grep · tail</td><td data-i18n-html="t.logs"><code>{app, env, lines[]}</code>. No follow over MCP</td></tr>
+            <tr><td><code>release</code></td><td class="wrap mono">env · version · notes · dry_run</td><td data-i18n-html="t.release"><code>version</code>, <code>tag</code>, <code>release_url</code></td></tr>
+            <tr><td><code>domain_connect_plan</code></td><td class="wrap mono">host · env · provider · ip · ttl · proxied</td><td data-i18n-html="t.dns">The DNS changes as a plan (<code>dns.changes[]</code>), never written: the human runs <code>instadeploy domain connect</code> and types <code>yes</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:16px" data-i18n-html="tl.p">The server serves one app (<code>--app</code>), so no tool takes an app parameter. A failing tool returns the same message the CLI prints; exit 3 becomes "this env requires a human approval".</p>
+    </section>
+
+    <section id="rules">
+      <h2 data-i18n="ru.h">Three rules an agent cannot bypass</h2>
+      <div class="cards">
+        <div class="card">
+          <span class="n">01</span>
+          <h3 data-i18n="r1.h">A target never builds</h3>
+          <p data-i18n-html="r1.p"><code>promote</code> refuses when the target's compose has an active <code>build:</code>. No tool runs docker build over ssh.</p>
+        </div>
+        <div class="card">
+          <span class="n">02</span>
+          <h3 data-i18n="r2.h">Prod waits for a person</h3>
+          <p data-i18n-html="r2.p"><code>approval: human</code>: the call needs <code>approve: true</code> on a server started with <code>--allow-approval</code>. <code>approval: interactive</code>, what both production apps use: only a person typing the env name at a terminal; <code>--yes</code> and MCP are refused.</p>
+        </div>
+        <div class="card">
+          <span class="n">03</span>
+          <h3 data-i18n="r3.h">Promote a digest</h3>
+          <p data-i18n-html="r3.p"><code>from_env: recette</code> once it passed there. Never a rebuild for prod; a tag that drifted from its digest is refused.</p>
+        </div>
+        <div class="card">
+          <span class="n">—</span>
+          <h3 data-i18n="r4.h">And no "force"</h3>
+          <p data-i18n-html="r4.p">No parameter overrides a policy. Backup before a gated migration, health gate, auto-rollback: the same order as the CLI, every time.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="skill">
+      <h2 data-i18n="sk.h">The skill</h2>
+      <p data-i18n-html="sk.p"><code>agent setup</code> drops a short <code>SKILL.md</code>: the six verbs, the rules above, and the order of a deployment. The agent reads <code>delta_bytes</code> and <code>invalidation</code> to explain a slow build instead of retrying.</p>
+      <div class="cmd block">
+<pre><span class="c"># .claude/skills/instadeploy/SKILL.md · typical flow</span>
+1. status (remote: true)          <span class="c">what runs where</span>
+2. build env=recette              <span class="c">read delta_bytes and invalidation</span>
+3. promote env=recette commit=…   <span class="c">dry_run first, show the plan</span>
+4. ask the human to promote prod  <span class="c">instadeploy -p prod --from recette</span>
+5. release</pre>
+        <button type="button" class="copy">copy</button>
+      </div>
+    </section>
+
+    <nav class="doors" aria-label="Next">
+      <a href="cli.html" data-i18n="door.cli">CLI reference</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="architecture.html" data-i18n="door.arch">Architecture</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="foot">
+  <div>instadeploy · Apache 2.0 · Kora-HR</div>
+  <nav aria-label="Footer">
+    <a href="index.html" data-i18n="footer.docs">docs</a>
+    <a href="../services.html" data-i18n="footer.services">services</a>
+  </nav>
+</footer>
+
+<script>
+window.I18N_PAGE = {
+  fr: {
+    title:'instadeploy · MCP',
+    meta:'instadeploy pour Claude Code et Cursor : agent setup, les six outils MCP et leurs entrées, les trois règles qu’un agent ne peut pas contourner, le skill.',
+    kicker:'Agents',
+    lede:'Pas de chatbot : vous avez déjà le vôtre. instadeploy s’enregistre comme serveur MCP chez Claude Code ou Cursor, avec le même moteur et les mêmes garde-fous que la CLI.',
+    'su.h':'Installation',
+    'su.p':'Écrit <code>.mcp.json</code> dans le projet, partagé par git. Lance <code>claude mcp add</code> si Claude Code est installé, <code>--cursor</code> écrit <code>.cursor/mcp.json</code>, et le skill arrive dans <code>.claude/skills/instadeploy/SKILL.md</code>.',
+    'tl.h':'Les six outils',
+    'th.tool':'Outil', 'th.in':'Entrées', 'th.out':'Sortie',
+    't.build':'<code>services{}</code> avec digests, <code>delta_bytes</code>, <code>cache_hit_ratio</code>, <code>invalidation</code>',
+    't.promote':'<code>previous</code>, <code>artifacts</code>, <code>switched_in_ms</code>, <code>healthcheck</code>, <code>plan[]</code>',
+    't.rollback':'Même rapport que <code>promote</code>',
+    't.status':'Par env <code>desired</code>, <code>running</code>, <code>drift</code>, <code>health</code> ; <code>workers[]</code> ; <code>history[]</code>',
+    't.logs':'<code>{app, env, lines[]}</code>. Pas de follow par MCP',
+    't.release':'<code>version</code>, <code>tag</code>, <code>release_url</code>',
+    't.dns':'Les changements DNS en plan (<code>dns.changes[]</code>), jamais écrits : la personne lance <code>instadeploy domain connect</code> et tape <code>yes</code>',
+    'tl.p':'Le serveur sert une appli (<code>--app</code>) : aucun outil ne prend de paramètre app. Un outil qui échoue renvoie le message que la CLI imprime ; le code 3 devient « this env requires a human approval ».',
+    'ru.h':'Trois règles qu’un agent ne contourne pas',
+    'r1.h':'Une cible ne construit jamais',
+    'r1.p':'<code>promote</code> refuse si le compose de la cible a un <code>build:</code> actif. Aucun outil ne lance docker build par ssh.',
+    'r2.h':'La prod attend une personne',
+    'r2.p':'<code>approval: human</code> : l’appel doit porter <code>approve: true</code> sur un serveur lancé avec <code>--allow-approval</code>. <code>approval: interactive</code>, ce qu’utilisent les deux applis en production : seule une personne qui tape le nom de l’env au terminal ; <code>--yes</code> et MCP sont refusés.',
+    'r3.h':'On promeut un digest',
+    'r3.p':'<code>from_env: recette</code> une fois validé là-bas. Jamais de rebuild pour la prod ; un tag qui a dérivé de son digest est refusé.',
+    'r4.h':'Et pas de « force »',
+    'r4.p':'Aucun paramètre ne passe outre une politique. Sauvegarde avant une migration gated, gate de santé, rollback automatique : le même ordre que la CLI, à chaque fois.',
+    'sk.h':'Le skill',
+    'sk.p':'<code>agent setup</code> dépose un <code>SKILL.md</code> court : les six verbes, les règles ci-dessus et l’ordre d’un déploiement. L’agent lit <code>delta_bytes</code> et <code>invalidation</code> pour expliquer un build lent au lieu de relancer.',
+    'door.cli':'Référence CLI', 'door.arch':'Architecture', 'door.spec':'spec'
+  },
+  en: {
+    title:'instadeploy · MCP',
+    meta:'instadeploy for Claude Code and Cursor: agent setup, the six MCP tools and their inputs, the three rules an agent cannot bypass, the skill.',
+    kicker:'Agents',
+    lede:'No chatbot: you already have one. instadeploy registers as an MCP server in Claude Code or Cursor, with the same engine and the same guard rails as the CLI.',
+    'su.h':'Setup',
+    'su.p':'Writes <code>.mcp.json</code> in the project, shared through git. Runs <code>claude mcp add</code> when Claude Code is installed, <code>--cursor</code> writes <code>.cursor/mcp.json</code>, and the skill lands in <code>.claude/skills/instadeploy/SKILL.md</code>.',
+    'tl.h':'The six tools',
+    'th.tool':'Tool', 'th.in':'Inputs', 'th.out':'Output',
+    't.build':'<code>services{}</code> with digests, <code>delta_bytes</code>, <code>cache_hit_ratio</code>, <code>invalidation</code>',
+    't.promote':'<code>previous</code>, <code>artifacts</code>, <code>switched_in_ms</code>, <code>healthcheck</code>, <code>plan[]</code>',
+    't.rollback':'Same report as <code>promote</code>',
+    't.status':'Per env <code>desired</code>, <code>running</code>, <code>drift</code>, <code>health</code>; <code>workers[]</code>; <code>history[]</code>',
+    't.logs':'<code>{app, env, lines[]}</code>. No follow over MCP',
+    't.release':'<code>version</code>, <code>tag</code>, <code>release_url</code>',
+    't.dns':'The DNS changes as a plan (<code>dns.changes[]</code>), never written: the human runs <code>instadeploy domain connect</code> and types <code>yes</code>',
+    'tl.p':'The server serves one app (<code>--app</code>), so no tool takes an app parameter. A failing tool returns the same message the CLI prints; exit 3 becomes "this env requires a human approval".',
+    'ru.h':'Three rules an agent cannot bypass',
+    'r1.h':'A target never builds',
+    'r1.p':'<code>promote</code> refuses when the target’s compose has an active <code>build:</code>. No tool runs docker build over ssh.',
+    'r2.h':'Prod waits for a person',
+    'r2.p':'<code>approval: human</code>: the call needs <code>approve: true</code> on a server started with <code>--allow-approval</code>. <code>approval: interactive</code>, what both production apps use: only a person typing the env name at a terminal; <code>--yes</code> and MCP are refused.',
+    'r3.h':'Promote a digest',
+    'r3.p':'<code>from_env: recette</code> once it passed there. Never a rebuild for prod; a tag that drifted from its digest is refused.',
+    'r4.h':'And no "force"',
+    'r4.p':'No parameter overrides a policy. Backup before a gated migration, health gate, auto-rollback: the same order as the CLI, every time.',
+    'sk.h':'The skill',
+    'sk.p':'<code>agent setup</code> drops a short <code>SKILL.md</code>: the six verbs, the rules above, and the order of a deployment. The agent reads <code>delta_bytes</code> and <code>invalidation</code> to explain a slow build instead of retrying.',
+    'door.cli':'CLI reference', 'door.arch':'Architecture', 'door.spec':'spec'
+  }
+};
+</script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

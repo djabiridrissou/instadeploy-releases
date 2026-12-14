@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>instadeploy · Services</title>
+<meta name="description" data-i18n-content="meta" content="instadeploy for agencies: a timed audit, the pipeline installed on your servers, migration from CI or Coolify. Kora-HR as the reference, two measured numbers.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070c12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.42' cy='.38' r='.62'%3E%3Cstop offset='0' stop-color='%23fff1dc'/%3E%3Cstop offset='.38' stop-color='%2362f1c6'/%3E%3Cstop offset='1' stop-color='%23070c12'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='32' height='32' fill='%23070c12'/%3E%3Ccircle cx='16' cy='16' r='14' fill='%2362f1c6' opacity='.16'/%3E%3Ccircle cx='16' cy='16' r='9' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="index.html">instadeploy</a>
+  <nav aria-label="Top">
+    <div class="lang" role="group" data-i18n-aria="aria.lang" aria-label="Language">
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <span class="dot" aria-hidden="true">·</span>
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <a href="docs/index.html" data-i18n="nav.docs">Docs</a>
+    <a href="https://github.com/djabiridrissou/instadeploy" data-i18n="nav.github">GitHub</a>
+  </nav>
+</header>
+
+<main class="doc">
+  <nav class="rail" aria-label="Documentation">
+    <span class="k" data-i18n="rail.k">Docs</span>
+    <a href="docs/index.html" data-i18n="rail.start">Five minutes</a>
+    <a href="docs/cli.html" data-i18n="rail.cli">CLI</a>
+    <a href="docs/mcp.html" data-i18n="rail.mcp">MCP</a>
+    <a href="docs/architecture.html" data-i18n="rail.arch">Architecture</a>
+    <a href="services.html" aria-current="page" data-i18n="rail.services">Services</a>
+    <a class="ext" href="https://github.com/djabiridrissou/instadeploy" data-i18n="rail.github">GitHub</a>
+  </nav>
+
+  <article class="page">
+    <span class="kicker" data-i18n="kicker">For agencies</span>
+    <h1>Services</h1>
+    <p class="lede" data-i18n="lede">The product stays open source. What you pay for is the time of someone who has already installed it on loaded servers, with real clients behind them.</p>
+
+    <section id="offers">
+      <h2 data-i18n="of.h">Three offers, always timed</h2>
+      <div class="cards">
+        <div class="card">
+          <span class="n" data-i18n="o1.n">01 · 1 to 2 days</span>
+          <h3 data-i18n="o1.h">Audit</h3>
+          <p data-i18n="o1.p">Your current pipeline, timed run by run. The bytes really transferred, layer by layer. A written report with the numbers and the plan.</p>
+        </div>
+        <div class="card">
+          <span class="n" data-i18n="o2.n">02 · 3 to 5 days per app</span>
+          <h3 data-i18n="o2.h">Installation</h3>
+          <p data-i18n="o2.p">Descriptor, envs, prod policies, pull-only compose on the targets. Dockerfiles reordered, registry cache, target agent. Claude Code or Cursor set up for the team.</p>
+        </div>
+        <div class="card">
+          <span class="n" data-i18n="o3.n">03 · on quote</span>
+          <h3 data-i18n="o3.h">Migration</h3>
+          <p data-i18n="o3.p">From self-hosted GitHub Actions, Coolify, Dokploy or ssh scripts. No downtime: the old chain stays valid until the switch. Half a day of training, light on-call the first month.</p>
+        </div>
+        <div class="card">
+          <span class="n">—</span>
+          <h3 data-i18n="o4.h">What we never do</h3>
+          <p data-i18n="o4.p">Host your apps. Install a dashboard. Lock you in: the registry is yours, the descriptor is a readable YAML, the CLI is Apache 2.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="reference">
+      <h2 data-i18n="re.h">Reference: Kora-HR</h2>
+      <ul class="figures">
+        <li>
+          <strong class="fig"><span class="was">12 min</span><span class="arrow" aria-hidden="true">→</span><span class="vh">to</span>30 s</strong>
+          <span class="lbl" data-i18n="re.1">womola · Hostinger · one commit, push to recette live</span>
+        </li>
+        <li>
+          <strong class="fig long"><span class="was">5 min 40 s</span><span class="arrow" aria-hidden="true">→</span><span class="vh">to</span>1 min 26 s</strong>
+          <span class="lbl" data-i18n="re.2">vovoscan · AWS · end to end, after 2 h 35 of CI before</span>
+        </li>
+      </ul>
+      <p class="note" style="margin-top:28px" data-i18n="re.p">Two apps in production, two hosts, a shared VPS at load 25 to 31 and a 3 GB worker with torch. Everything is written down in the repository, including what did not work the first time.</p>
+    </section>
+
+    <section id="contact">
+      <h2 data-i18n="co.h">Contact</h2>
+      <p data-i18n="co.p">Send a repository link, or just your host and your stack. You get back an estimate of your pipeline's current time and what it can become.</p>
+      <div class="contact" style="margin-top:20px">
+        <span class="email">djabir.idrissou@kora-hr.africa</span>
+        <a href="https://github.com/djabiridrissou/instadeploy/issues" data-i18n="co.gh">Open a GitHub issue</a>
+      </div>
+      <p class="note" style="margin-top:20px" data-i18n="co.n">French-speaking Africa first (Douala, Abidjan, Dakar, Cotonou), remote everywhere else. French and English.</p>
+    </section>
+
+    <nav class="doors" aria-label="Next">
+      <a href="docs/index.html" data-i18n="door.start">Five minutes</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="docs/architecture.html" data-i18n="door.arch">Architecture</a>
+      <a class="src" href="https://github.com/djabiridrissou/instadeploy" data-i18n="door.src">source</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="foot">
+  <div>instadeploy · Apache 2.0 · Kora-HR</div>
+  <div class="email">djabir.idrissou@kora-hr.africa</div>
+  <nav aria-label="Footer">
+    <a href="docs/index.html" data-i18n="footer.docs">docs</a>
+    <a href="services.html" data-i18n="footer.services">services</a>
+  </nav>
+</footer>
+
+<script>
+window.I18N_PAGE = {
+  fr: {
+    title:'instadeploy · Services',
+    meta:'instadeploy pour les agences : un audit chronométré, le pipeline installé sur vos serveurs, la migration depuis la CI ou Coolify. Kora-HR en référence, deux chiffres mesurés.',
+    kicker:'Pour les agences',
+    lede:'Le produit reste open source. Ce qui se paie, c’est le temps de quelqu’un qui l’a déjà installé sur des serveurs chargés, avec de vrais clients derrière.',
+    'of.h':'Trois offres, toujours chronométrées',
+    'o1.n':'01 · 1 à 2 jours', 'o1.h':'Audit',
+    'o1.p':'Votre chaîne actuelle, chronométrée run par run. Les octets réellement transférés, couche par couche. Un rapport écrit, avec les chiffres et le plan.',
+    'o2.n':'02 · 3 à 5 jours par appli', 'o2.h':'Installation',
+    'o2.p':'Descripteur, envs, politiques prod, compose pull-only sur les cibles. Dockerfiles réordonnés, cache de registre, agent de cible. Claude Code ou Cursor configuré pour l’équipe.',
+    'o3.n':'03 · sur devis', 'o3.h':'Migration',
+    'o3.p':'Depuis GitHub Actions self-hosted, Coolify, Dokploy ou des scripts ssh. Sans coupure : l’ancienne chaîne reste valide jusqu’à la bascule. Une demi-journée de formation, astreinte légère le premier mois.',
+    'o4.h':'Ce qu’on ne fait jamais',
+    'o4.p':'Héberger vos applis. Installer un dashboard. Vous enfermer : le registre est le vôtre, le descripteur est un YAML lisible, la CLI est Apache 2.',
+    're.h':'Référence : Kora-HR',
+    're.1':'womola · Hostinger · un commit, du push à la recette à jour',
+    're.2':'vovoscan · AWS · de bout en bout, après 2 h 35 de CI avant',
+    're.p':'Deux applis en production, deux hébergeurs, un VPS partagé à load 25 à 31 et un worker de 3 Go avec torch. Tout est consigné dans le dépôt, y compris ce qui n’a pas marché du premier coup.',
+    'co.h':'Contact',
+    'co.p':'Envoyez le lien d’un dépôt, ou juste votre hébergeur et votre stack. Vous recevez une estimation du temps actuel de votre chaîne et de ce qu’elle peut devenir.',
+    'co.gh':'Ouvrir une issue GitHub',
+    'co.n':'Afrique francophone en priorité (Douala, Abidjan, Dakar, Cotonou), à distance partout ailleurs. Français et anglais.',
+    'door.start':'Cinq minutes', 'door.arch':'Architecture', 'door.src':'code source'
+  },
+  en: {
+    title:'instadeploy · Services',
+    meta:'instadeploy for agencies: a timed audit, the pipeline installed on your servers, migration from CI or Coolify. Kora-HR as the reference, two measured numbers.',
+    kicker:'For agencies',
+    lede:'The product stays open source. What you pay for is the time of someone who has already installed it on loaded servers, with real clients behind them.',
+    'of.h':'Three offers, always timed',
+    'o1.n':'01 · 1 to 2 days', 'o1.h':'Audit',
+    'o1.p':'Your current pipeline, timed run by run. The bytes really transferred, layer by layer. A written report with the numbers and the plan.',
+    'o2.n':'02 · 3 to 5 days per app', 'o2.h':'Installation',
+    'o2.p':'Descriptor, envs, prod policies, pull-only compose on the targets. Dockerfiles reordered, registry cache, target agent. Claude Code or Cursor set up for the team.',
+    'o3.n':'03 · on quote', 'o3.h':'Migration',
+    'o3.p':'From self-hosted GitHub Actions, Coolify, Dokploy or ssh scripts. No downtime: the old chain stays valid until the switch. Half a day of training, light on-call the first month.',
+    'o4.h':'What we never do',
+    'o4.p':'Host your apps. Install a dashboard. Lock you in: the registry is yours, the descriptor is a readable YAML, the CLI is Apache 2.',
+    're.h':'Reference: Kora-HR',
+    're.1':'womola · Hostinger · one commit, push to recette live',
+    're.2':'vovoscan · AWS · end to end, after 2 h 35 of CI before',
+    're.p':'Two apps in production, two hosts, a shared VPS at load 25 to 31 and a 3 GB worker with torch. Everything is written down in the repository, including what did not work the first time.',
+    'co.h':'Contact',
+    'co.p':'Send a repository link, or just your host and your stack. You get back an estimate of your pipeline’s current time and what it can become.',
+    'co.gh':'Open a GitHub issue',
+    'co.n':'French-speaking Africa first (Douala, Abidjan, Dakar, Cotonou), remote everywhere else. French and English.',
+    'door.start':'Five minutes', 'door.arch':'Architecture', 'door.src':'source'
+  }
+};
+</script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

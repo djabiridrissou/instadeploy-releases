@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>instadeploy · Five minutes</title>
+<meta name="description" data-i18n-content="meta" content="From your laptop to a server that pulls, in five steps. Install, init, register the server, deploy recette, promote prod.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070c12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.42' cy='.38' r='.62'%3E%3Cstop offset='0' stop-color='%23fff1dc'/%3E%3Cstop offset='.38' stop-color='%2362f1c6'/%3E%3Cstop offset='1' stop-color='%23070c12'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='32' height='32' fill='%23070c12'/%3E%3Ccircle cx='16' cy='16' r='14' fill='%2362f1c6' opacity='.16'/%3E%3Ccircle cx='16' cy='16' r='9' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="../index.html">instadeploy</a>
+  <nav aria-label="Top">
+    <div class="lang" role="group" data-i18n-aria="aria.lang" aria-label="Language">
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <span class="dot" aria-hidden="true">·</span>
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <a href="index.html" data-i18n="nav.docs">Docs</a>
+    <a href="https://github.com/djabiridrissou/instadeploy-releases" data-i18n="nav.github">GitHub</a>
+  </nav>
+</header>
+
+<main class="doc">
+  <nav class="rail" aria-label="Documentation">
+    <span class="k" data-i18n="rail.k">Docs</span>
+    <a href="index.html" aria-current="page" data-i18n="rail.start">Five minutes</a>
+    <a href="cli.html" data-i18n="rail.cli">CLI</a>
+    <a href="mcp.html" data-i18n="rail.mcp">MCP</a>
+    <a href="architecture.html" data-i18n="rail.arch">Architecture</a>
+    <a href="../services.html" data-i18n="rail.services">Services</a>
+    <a class="ext" href="https://github.com/djabiridrissou/instadeploy-releases" data-i18n="rail.github">GitHub</a>
+  </nav>
+
+  <article class="page">
+    <span class="kicker" data-i18n="kicker">Getting started</span>
+    <h1 data-i18n="h1">Five minutes.</h1>
+    <p class="lede" data-i18n="lede">From your laptop to a server that pulls. No account, no dashboard, one YAML file.</p>
+
+    <section id="before">
+      <h2 data-i18n="pre.h">Before you start</h2>
+      <ul class="check">
+        <li data-i18n-html="pre.1">Docker on your machine: it does the building.</li>
+        <li data-i18n-html="pre.2">A git repository with a <code>Dockerfile</code>.</li>
+        <li data-i18n-html="pre.3">A registry login, GHCR for instance: <code>docker login ghcr.io</code>.</li>
+        <li data-i18n-html="pre.4">A server reachable over ssh, with Docker and a compose file that only pulls (no <code>build:</code>).</li>
+      </ul>
+    </section>
+
+    <section id="steps">
+      <h2 data-i18n="steps.h">Five steps</h2>
+      <ol class="steps">
+        <li>
+          <h3 data-i18n="s1.h">Install</h3>
+          <div class="cmd">
+            <code class="wrap"><span class="p" aria-hidden="true">$</span>curl -fsSL https://raw.githubusercontent.com/djabiridrissou/instadeploy-releases/main/get.sh | sh</code>
+            <button type="button" class="copy">copy</button>
+          </div>
+          <p data-i18n-html="s1.p">The script checks the sha256 and never calls sudo. With Homebrew: <code>brew install djabiridrissou/tap/instadeploy</code>. Later, to update: <code>instadeploy update</code>.</p>
+        </li>
+        <li>
+          <h3 data-i18n="s2.h">Describe the app</h3>
+          <div class="cmd">
+            <code><span class="p" aria-hidden="true">$</span>instadeploy init</code>
+            <button type="button" class="copy">copy</button>
+          </div>
+          <p data-i18n-html="s2.p">It detects the stack, the Dockerfile, the registry and your ssh hosts. Three questions at most: where recette runs, where prod runs, who approves prod. It writes <code>instadeploy.yaml</code>; <code>envs/*.yaml</code> come with the first promote.</p>
+        </li>
+        <li>
+          <h3 data-i18n="s3.h">Register the server</h3>
+          <div class="cmd">
+            <code class="wrap"><span class="p" aria-hidden="true">$</span>instadeploy target add recette --ssh user@host --dir /srv/app --install-agent</code>
+            <button type="button" class="copy">copy</button>
+          </div>
+          <p data-i18n-html="s3.p">Copies the agent, one Go binary, over ssh and starts it as a user service. No sudo. From now on the server pulls the desired state; no inbound ssh needed.</p>
+        </li>
+        <li>
+          <h3 data-i18n="s4.h">First recette</h3>
+          <div class="cmd">
+            <code><span class="p" aria-hidden="true">$</span>instadeploy -d recette</code>
+            <button type="button" class="copy">copy</button>
+          </div>
+          <p data-i18n-html="s4.p">Builds on your machine, pushes, the server pulls and runs <code>up --no-build</code>, then the health gate decides. The first run fetches the base layers; after that a commit weighs a few MB.</p>
+        </li>
+        <li>
+          <h3 data-i18n="s5.h">Promote to prod</h3>
+          <div class="cmd">
+            <code><span class="p" aria-hidden="true">$</span>instadeploy -p prod --from recette</code>
+            <button type="button" class="copy">copy</button>
+          </div>
+          <p data-i18n-html="s5.p">Same digests as recette, never a rebuild. The terminal asks you to type <code>prod</code>. Neither <code>--yes</code> nor an agent can answer in your place.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="after">
+      <h2 data-i18n="get.h">What you get</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="cmd">
+            <code><span class="p" aria-hidden="true">$</span>instadeploy -r prod</code>
+            <button type="button" class="copy">copy</button>
+          </div>
+          <h3 data-i18n="get.1h">Rollback in 20 s</h3>
+          <p data-i18n="get.1p">The previous digests, already on the box. Works outside the deploy window, no approval needed.</p>
+        </div>
+        <div class="card">
+          <div class="cmd">
+            <code><span class="p" aria-hidden="true">$</span>instadeploy -s --remote</code>
+            <button type="button" class="copy">copy</button>
+          </div>
+          <h3 data-i18n="get.2h">Status</h3>
+          <p data-i18n="get.2p">Desired versus running state, drift, health, which workers are available right now.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="agent">
+      <h2 data-i18n="ag.h">With Claude Code or Cursor</h2>
+      <div class="cmd">
+        <code><span class="p" aria-hidden="true">$</span>instadeploy agent setup</code>
+        <button type="button" class="copy">copy</button>
+      </div>
+      <p class="note" style="margin-top:12px" data-i18n-html="ag.p">Registers the MCP server and drops a skill in the project. Claude deploys recette and hands prod back to you. <a href="mcp.html">The six tools and the rules →</a></p>
+    </section>
+
+    <nav class="doors" aria-label="Next">
+      <a href="cli.html" data-i18n="door.cli">CLI reference</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="mcp.html" data-i18n="door.mcp">MCP</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="architecture.html" data-i18n="door.arch">Architecture</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="foot">
+  <div>instadeploy · Apache 2.0 · Kora-HR</div>
+  <nav aria-label="Footer">
+    <a href="index.html" data-i18n="footer.docs">docs</a>
+    <a href="../services.html" data-i18n="footer.services">services</a>
+  </nav>
+</footer>
+
+<script>
+window.I18N_PAGE = {
+  fr: {
+    title:'instadeploy · Cinq minutes',
+    meta:'De votre machine à un serveur qui tire, en cinq étapes. Installer, init, enregistrer le serveur, déployer la recette, promouvoir la prod.',
+    kicker:'Démarrer',
+    h1:'Cinq minutes.',
+    lede:'De votre machine à un serveur qui tire. Aucun compte, aucun dashboard, un fichier YAML.',
+    'pre.h':'Avant de commencer',
+    'pre.1':'Docker sur votre machine : c’est elle qui construit.',
+    'pre.2':'Un dépôt git avec un <code>Dockerfile</code>.',
+    'pre.3':'Un accès à un registre, GHCR par exemple : <code>docker login ghcr.io</code>.',
+    'pre.4':'Un serveur joignable en ssh, avec Docker et un fichier compose qui ne fait que tirer (aucun <code>build:</code>).',
+    'steps.h':'Cinq étapes',
+    's1.h':'Installer',
+    's1.p':'Le script vérifie le sha256 et n’appelle jamais sudo. Avec Homebrew : <code>brew install djabiridrissou/tap/instadeploy</code>. Plus tard, pour mettre à jour : <code>instadeploy update</code>.',
+    's2.h':'Décrire l’appli',
+    's2.p':'Il devine la stack, le Dockerfile, le registre et vos hôtes ssh. Trois questions au plus : où tourne la recette, où tourne la prod, qui approuve la prod. Il écrit <code>instadeploy.yaml</code> ; les <code>envs/*.yaml</code> viennent avec la première promotion.',
+    's3.h':'Enregistrer le serveur',
+    's3.p':'Copie l’agent, un binaire Go, par ssh et le lance comme service utilisateur. Sans sudo. Désormais le serveur tire l’état désiré ; plus aucun ssh entrant nécessaire.',
+    's4.h':'Première recette',
+    's4.p':'Build sur votre machine, push, le serveur tire et lance <code>up --no-build</code>, puis le gate de santé décide. Le premier passage tire les couches de base ; ensuite un commit pèse quelques Mo.',
+    's5.h':'Promouvoir en prod',
+    's5.p':'Mêmes digests que la recette, jamais de rebuild. Le terminal vous demande de taper <code>prod</code>. Ni <code>--yes</code> ni un agent ne peuvent répondre à votre place.',
+    'get.h':'Ce que vous avez',
+    'get.1h':'Rollback en 20 s',
+    'get.1p':'Les digests précédents, déjà sur la machine. Marche hors fenêtre de déploiement, sans approbation.',
+    'get.2h':'Status',
+    'get.2p':'État désiré contre état réel, dérive, santé, et les workers disponibles à l’instant.',
+    'ag.h':'Avec Claude Code ou Cursor',
+    'ag.p':'Enregistre le serveur MCP et dépose un skill dans le projet. Claude déploie la recette et vous rend la main pour la prod. <a href="mcp.html">Les six outils et les règles →</a>',
+    'door.cli':'Référence CLI', 'door.mcp':'MCP', 'door.arch':'Architecture', 'door.src':'code source'
+  },
+  en: {
+    title:'instadeploy · Five minutes',
+    meta:'From your laptop to a server that pulls, in five steps. Install, init, register the server, deploy recette, promote prod.',
+    kicker:'Getting started',
+    h1:'Five minutes.',
+    lede:'From your laptop to a server that pulls. No account, no dashboard, one YAML file.',
+    'pre.h':'Before you start',
+    'pre.1':'Docker on your machine: it does the building.',
+    'pre.2':'A git repository with a <code>Dockerfile</code>.',
+    'pre.3':'A registry login, GHCR for instance: <code>docker login ghcr.io</code>.',
+    'pre.4':'A server reachable over ssh, with Docker and a compose file that only pulls (no <code>build:</code>).',
+    'steps.h':'Five steps',
+    's1.h':'Install',
+    's1.p':'The script checks the sha256 and never calls sudo. With Homebrew: <code>brew install djabiridrissou/tap/instadeploy</code>. Later, to update: <code>instadeploy update</code>.',
+    's2.h':'Describe the app',
+    's2.p':'It detects the stack, the Dockerfile, the registry and your ssh hosts. Three questions at most: where recette runs, where prod runs, who approves prod. It writes <code>instadeploy.yaml</code>; <code>envs/*.yaml</code> come with the first promote.',
+    's3.h':'Register the server',
+    's3.p':'Copies the agent, one Go binary, over ssh and starts it as a user service. No sudo. From now on the server pulls the desired state; no inbound ssh needed.',
+    's4.h':'First recette',
+    's4.p':'Builds on your machine, pushes, the server pulls and runs <code>up --no-build</code>, then the health gate decides. The first run fetches the base layers; after that a commit weighs a few MB.',
+    's5.h':'Promote to prod',
+    's5.p':'Same digests as recette, never a rebuild. The terminal asks you to type <code>prod</code>. Neither <code>--yes</code> nor an agent can answer in your place.',
+    'get.h':'What you get',
+    'get.1h':'Rollback in 20 s',
+    'get.1p':'The previous digests, already on the box. Works outside the deploy window, no approval needed.',
+    'get.2h':'Status',
+    'get.2p':'Desired versus running state, drift, health, which workers are available right now.',
+    'ag.h':'With Claude Code or Cursor',
+    'ag.p':'Registers the MCP server and drops a skill in the project. Claude deploys recette and hands prod back to you. <a href="mcp.html">The six tools and the rules →</a>',
+    'door.cli':'CLI reference', 'door.mcp':'MCP', 'door.arch':'Architecture', 'door.src':'source'
+  }
+};
+</script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

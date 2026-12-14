@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>instadeploy · CLI</title>
+<meta name="description" data-i18n-content="meta" content="instadeploy command reference: the commands and their short forms, global flags, exit codes 0 to 5, a status JSON example.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070c12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.42' cy='.38' r='.62'%3E%3Cstop offset='0' stop-color='%23fff1dc'/%3E%3Cstop offset='.38' stop-color='%2362f1c6'/%3E%3Cstop offset='1' stop-color='%23070c12'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='32' height='32' fill='%23070c12'/%3E%3Ccircle cx='16' cy='16' r='14' fill='%2362f1c6' opacity='.16'/%3E%3Ccircle cx='16' cy='16' r='9' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;800&family=Manrope:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="../index.html">instadeploy</a>
+  <nav aria-label="Top">
+    <div class="lang" role="group" data-i18n-aria="aria.lang" aria-label="Language">
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <span class="dot" aria-hidden="true">·</span>
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <a href="index.html" data-i18n="nav.docs">Docs</a>
+    <a href="https://github.com/djabiridrissou/instadeploy-releases" data-i18n="nav.github">GitHub</a>
+  </nav>
+</header>
+
+<main class="doc">
+  <nav class="rail" aria-label="Documentation">
+    <span class="k" data-i18n="rail.k">Docs</span>
+    <a href="index.html" data-i18n="rail.start">Five minutes</a>
+    <a href="cli.html" aria-current="page" data-i18n="rail.cli">CLI</a>
+    <a href="mcp.html" data-i18n="rail.mcp">MCP</a>
+    <a href="architecture.html" data-i18n="rail.arch">Architecture</a>
+    <a href="../services.html" data-i18n="rail.services">Services</a>
+    <a class="ext" href="https://github.com/djabiridrissou/instadeploy-releases" data-i18n="rail.github">GitHub</a>
+  </nav>
+
+  <article class="page">
+    <span class="kicker" data-i18n="kicker">Reference</span>
+    <h1>CLI</h1>
+    <p class="lede" data-i18n-html="lede">One binary. Every command takes <code>--json</code>, <code>--dry-run</code> and <code>--non-interactive</code>; the exit code carries the meaning.</p>
+
+    <section id="commands">
+      <h2 data-i18n="cmd.h">Commands</h2>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr>
+            <th data-i18n="th.cmd">Command</th>
+            <th data-i18n="th.what">What it does</th>
+            <th data-i18n="th.short">Short</th>
+          </tr></thead>
+          <tbody>
+            <tr><td><code>init</code></td><td data-i18n="c.init">Wizard: descriptor, envs, target. Three questions at most</td><td class="dim">—</td></tr>
+            <tr><td><code>build &lt;env&gt;</code></td><td data-i18n="c.build">Builds and pushes the images on the best available worker</td><td><code>-b</code></td></tr>
+            <tr><td><code>deploy &lt;env&gt;</code></td><td data-i18n="c.deploy">build, then promote. The daily move on recette</td><td><code>-d</code></td></tr>
+            <tr><td><code>promote &lt;env&gt;</code></td><td data-i18n-html="c.promote">Points an env at digests: <code>--from</code>, <code>--commit</code> or <code>--tag</code>. Never a rebuild</td><td><code>-p</code></td></tr>
+            <tr><td><code>rollback &lt;env&gt;</code></td><td data-i18n-html="c.rollback">Back to the previous digests, or to <code>--to</code></td><td><code>-r</code></td></tr>
+            <tr><td><code>status [env]</code></td><td data-i18n-html="c.status">Desired versus running state, drift, workers. <code>--remote</code> asks the targets</td><td><code>-s</code></td></tr>
+            <tr><td><code>logs &lt;env&gt;</code></td><td data-i18n="c.logs">Container logs from the target</td><td><code>-l</code></td></tr>
+            <tr><td><code>adopt &lt;env&gt;</code></td><td data-i18n-html="c.adopt">Writes <code>envs/&lt;env&gt;.yaml</code> from what the target runs today</td><td><code>-a</code></td></tr>
+            <tr><td><code>release</code></td><td data-i18n="c.release">Git tag plus GitHub Release pointing at the digests, no Actions quota</td><td class="dim">—</td></tr>
+            <tr><td><code>target add &lt;name&gt;</code></td><td data-i18n-html="c.target">Registers a server; <code>--install-agent</code> installs the agent over ssh, no sudo</td><td class="dim">—</td></tr>
+            <tr><td><code>agent setup</code></td><td data-i18n="c.asetup">Registers the MCP server with Claude Code or Cursor, drops the skill</td><td class="dim">—</td></tr>
+            <tr><td><code>agent run</code></td><td data-i18n="c.arun">The reconcile loop on the target. Never builds</td><td class="dim">—</td></tr>
+            <tr><td><code>worker list</code></td><td data-i18n="c.worker">Which build workers answer, and why not</td><td class="dim">—</td></tr>
+            <tr><td><code>doctor [env]</code></td><td data-i18n-html="c.doctor">Every check with its fix: docker, registry login, repos, targets with <code>--remote</code></td><td class="dim">—</td></tr>
+            <tr><td><code>ui</code></td><td data-i18n-html="c.ui">Your projects in the browser, served by the binary on 127.0.0.1: deploy, logs, rollback, share, prod confirmed by typing its name</td><td class="dim">—</td></tr>
+            <tr><td><code>up [user@host]</code></td><td data-i18n-html="c.up">From a project directory to a live recette in one command: init, target add, deploy; no server = this machine; <code>--domain</code> opens the front door</td><td class="dim">—</td></tr>
+            <tr><td><code>domain set|apply|check</code></td><td data-i18n-html="c.domain">A public hostname per env: Caddy and a certificate on the box, or the routes to add to the proxy already holding 80/443</td><td class="dim">—</td></tr>
+            <tr><td><code>domain login|connect</code></td><td data-i18n-html="c.dnsconnect">The DNS record set through the provider's API (Cloudflare, Hostinger): diff, your <code>yes</code>, zone saved and read back, mail records never touched; then the certificate</td><td class="dim">—</td></tr>
+            <tr><td><code>recipe list|show|apply</code></td><td data-i18n-html="c.recipe">Dockerfile + compose (+ database, migration, backup) per stack: static, SPA, Node, Next.js, Laravel, Django, Rails, Go, Python, PHP; <code>init</code> uses them on a bare project</td><td class="dim">—</td></tr>
+            <tr><td><code>mcp</code></td><td data-i18n="c.mcp">MCP server on stdio, the six verbs</td><td class="dim">—</td></tr>
+            <tr><td><code>version</code></td><td data-i18n="c.version">Binary version</td><td class="dim">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:16px" data-i18n-html="cmd.note">The env is positional or <code>--env</code>: <code>promote prod --from recette</code> is <code>promote --env prod --from recette</code>. Short forms take the env right after the letter: <code>-d recette</code>.</p>
+    </section>
+
+    <section id="flags">
+      <h2 data-i18n="fl.h">Global flags</h2>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr>
+            <th data-i18n="th.flag">Flag</th>
+            <th data-i18n="th.effect">Effect</th>
+          </tr></thead>
+          <tbody>
+            <tr><td><code>--app &lt;name|dir&gt;</code></td><td data-i18n-html="f.app">Which app: a folder with <code>instadeploy.yaml</code>, or a name resolved in <code>./apps/&lt;name&gt;</code>. Default: the current folder</td></tr>
+            <tr><td><code>--json</code></td><td data-i18n="f.json">Exactly one JSON document on stdout; progress lines go to stderr</td></tr>
+            <tr><td><code>--dry-run</code></td><td data-i18n="f.dry">Resolves everything (commit, digests, policies, plan) and touches nothing</td></tr>
+            <tr><td><code>--non-interactive</code></td><td data-i18n-html="f.ni">Never prompts. A missing approval becomes exit 3, unless <code>--yes</code></td></tr>
+            <tr><td><code>--yes</code>, <code>-y</code></td><td data-i18n-html="f.yes">Counts as the human's yes on <code>approval: human</code>. Refused on <code>approval: interactive</code></td></tr>
+            <tr><td><code>--quiet</code></td><td data-i18n="f.quiet">No progress lines</td></tr>
+            <tr><td><code>--state-dir</code>, <code>--work-dir</code></td><td data-i18n-html="f.dirs">The journal (<code>~/.local/state/instadeploy</code>) and the clean build checkouts (<code>~/.cache/instadeploy/src</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="exit">
+      <h2 data-i18n="ex.h">Exit codes</h2>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr>
+            <th data-i18n="th.code">Code</th>
+            <th data-i18n="th.meaning">Meaning</th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="num">0</td><td data-i18n="e.0">OK. The verb did what it says, or dry-run resolved everything</td></tr>
+            <tr><td class="num">1</td><td data-i18n="e.1">Error: build failed, target unreachable, digest missing from the registry, dirty git tree</td></tr>
+            <tr><td class="num">2</td><td data-i18n="e.2">Usage: unknown flag, env missing or given twice, invalid descriptor</td></tr>
+            <tr><td class="num">3</td><td data-i18n="e.3">Approval required. Nothing touched the target; the JSON already carries the plan</td></tr>
+            <tr><td class="num">4</td><td data-i18n-html="e.4">Health gate failed after <code>up</code>. With <code>auto_rollback</code>, the target is back on the previous digests</td></tr>
+            <tr><td class="num">5</td><td data-i18n-html="e.5">Outside <code>policy.window</code>. <code>rollback</code> ignores the window</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="json">
+      <h2 data-i18n-html="js.h">One JSON: <code>status --remote --json</code></h2>
+      <div class="cmd block">
+<pre>{
+  "app": "boutique",
+  "envs": {
+    "recette": {
+      "env": "recette",
+      "target": "deploy@203.0.113.10:/srv/boutique",
+      "desired": {"backend": {"image": "ghcr.io/acme/boutique-api",
+                              "tag": "sha-85a399a6a291", "digest": "sha256:…"}},
+      "running": {"backend": {"compose_service": "backend-test",
+                              "status": "running", "health": "none"}},
+      "drift": [],
+      "health": "ok",
+      "last_deploy": "2026-11-01T20:12:30Z",
+      "last_by": "alice@laptop",
+      "reachable": true
+    },
+    "prod": {"env": "prod", "target": "vps", "drift": [],
+             "health": "unknown", "reachable": false}
+  },
+  "workers": [
+    {"name": "local",  "kind": "local",          "cost": 0, "available": true},
+    {"name": "github", "kind": "github-actions", "cost": 1, "available": false,
+     "reason": "0 minutes left this cycle"}
+  ]
+}</pre>
+        <button type="button" class="copy">copy</button>
+      </div>
+      <p class="note" style="margin-top:16px" data-i18n-html="js.p"><code>drift</code> lists the services whose running image is not the desired artifact. <code>health</code> is <code>ok</code>, <code>degraded</code>, <code>down</code> or <code>unknown</code>.</p>
+    </section>
+
+    <nav class="doors" aria-label="Next">
+      <a href="mcp.html" data-i18n="door.mcp">MCP</a>
+    </nav>
+  </article>
+</main>
+
+<footer class="foot">
+  <div>instadeploy · Apache 2.0 · Kora-HR</div>
+  <nav aria-label="Footer">
+    <a href="index.html" data-i18n="footer.docs">docs</a>
+    <a href="../services.html" data-i18n="footer.services">services</a>
+  </nav>
+</footer>
+
+<script>
+window.I18N_PAGE = {
+  fr: {
+    title:'instadeploy · CLI',
+    meta:'Référence des commandes instadeploy : les commandes et leurs formes courtes, les drapeaux globaux, les codes de sortie 0 à 5, un exemple JSON de status.',
+    kicker:'Référence',
+    lede:'Un binaire. Toute commande accepte <code>--json</code>, <code>--dry-run</code> et <code>--non-interactive</code> ; c’est le code de sortie qui porte le sens.',
+    'cmd.h':'Commandes',
+    'th.cmd':'Commande', 'th.what':'Ce qu’elle fait', 'th.short':'Courte',
+    'c.init':'Wizard : descripteur, envs, cible. Trois questions au plus',
+    'c.build':'Construit et pousse les images sur le meilleur worker disponible',
+    'c.deploy':'build, puis promote. Le geste quotidien sur la recette',
+    'c.promote':'Fait pointer un env sur des digests : <code>--from</code>, <code>--commit</code> ou <code>--tag</code>. Jamais de rebuild',
+    'c.rollback':'Retour aux digests précédents, ou à <code>--to</code>',
+    'c.status':'État désiré contre état réel, dérive, workers. <code>--remote</code> interroge les cibles',
+    'c.logs':'Journaux des conteneurs de la cible',
+    'c.adopt':'Écrit <code>envs/&lt;env&gt;.yaml</code> à partir de ce que la cible fait tourner aujourd’hui',
+    'c.release':'Tag git et Release GitHub pointant sur les digests, sans quota Actions',
+    'c.target':'Enregistre un serveur ; <code>--install-agent</code> installe l’agent par ssh, sans sudo',
+    'c.asetup':'Enregistre le serveur MCP chez Claude Code ou Cursor, dépose le skill',
+    'c.arun':'La boucle de réconciliation sur la cible. Ne construit jamais',
+    'c.worker':'Quels workers de build répondent, et sinon pourquoi',
+    'c.doctor':'Chaque vérification avec sa correction : docker, login registre, dépôts, cibles avec <code>--remote</code>',
+    'c.ui':'Tes projets dans le navigateur, servis par le binaire sur 127.0.0.1 : déployer, logs, revenir en arrière, partager, prod confirmée en tapant son nom',
+    'c.up':'Du dossier du projet à une recette en ligne en une commande : init, target add, deploy ; sans serveur = cette machine ; <code>--domain</code> ouvre la porte d’entrée',
+    'c.domain':'Un nom public par env : Caddy et un certificat sur la machine, ou les routes à ajouter au proxy qui tient déjà 80/443',
+    'c.dnsconnect':'L’enregistrement DNS posé par l’API du fournisseur (Cloudflare, Hostinger) : diff, votre <code>yes</code>, zone sauvegardée et relue, messagerie jamais touchée ; puis le certificat',
+    'c.recipe':'Dockerfile + compose (+ base, migration, sauvegarde) par stack : static, SPA, Node, Next.js, Laravel, Django, Rails, Go, Python, PHP ; <code>init</code> s’en sert sur un projet nu',
+    'c.mcp':'Serveur MCP sur stdio, les six verbes',
+    'c.version':'Version du binaire',
+    'cmd.note':'L’env est positionnel ou <code>--env</code> : <code>promote prod --from recette</code> vaut <code>promote --env prod --from recette</code>. Les formes courtes prennent l’env juste après la lettre : <code>-d recette</code>.',
+    'fl.h':'Drapeaux globaux',
+    'th.flag':'Drapeau', 'th.effect':'Effet',
+    'f.app':'Quelle appli : un dossier contenant <code>instadeploy.yaml</code>, ou un nom résolu dans <code>./apps/&lt;nom&gt;</code>. Défaut : le dossier courant',
+    'f.json':'Exactement un document JSON sur stdout ; la progression va sur stderr',
+    'f.dry':'Résout tout (commit, digests, politiques, plan) et ne touche à rien',
+    'f.ni':'Aucune question. Une approbation absente devient le code 3, sauf <code>--yes</code>',
+    'f.yes':'Vaut le oui de l’humain sur <code>approval: human</code>. Refusé sur <code>approval: interactive</code>',
+    'f.quiet':'Pas de lignes de progression',
+    'f.dirs':'Le journal (<code>~/.local/state/instadeploy</code>) et les checkouts propres de build (<code>~/.cache/instadeploy/src</code>)',
+    'ex.h':'Codes de sortie',
+    'th.code':'Code', 'th.meaning':'Sens',
+    'e.0':'OK. Le verbe a fait ce qu’il annonce, ou le dry-run a tout résolu',
+    'e.1':'Erreur : build échoué, cible injoignable, digest absent du registre, arbre git sale',
+    'e.2':'Usage : drapeau inconnu, env manquant ou donné deux fois, descripteur invalide',
+    'e.3':'Approbation requise. Rien n’a touché la cible ; le JSON porte déjà le plan',
+    'e.4':'Gate de santé échoué après <code>up</code>. Avec <code>auto_rollback</code>, la cible est revenue aux digests précédents',
+    'e.5':'Hors de <code>policy.window</code>. <code>rollback</code> ignore la fenêtre',
+    'js.h':'Un JSON : <code>status --remote --json</code>',
+    'js.p':'<code>drift</code> liste les services dont l’image qui tourne n’est pas l’artefact désiré. <code>health</code> vaut <code>ok</code>, <code>degraded</code>, <code>down</code> ou <code>unknown</code>.',
+    'door.full':'Référence complète, chaque drapeau', 'door.mcp':'MCP', 'door.src':'code source'
+  },
+  en: {
+    title:'instadeploy · CLI',
+    meta:'instadeploy command reference: the commands and their short forms, global flags, exit codes 0 to 5, a status JSON example.',
+    kicker:'Reference',
+    lede:'One binary. Every command takes <code>--json</code>, <code>--dry-run</code> and <code>--non-interactive</code>; the exit code carries the meaning.',
+    'cmd.h':'Commands',
+    'th.cmd':'Command', 'th.what':'What it does', 'th.short':'Short',
+    'c.init':'Wizard: descriptor, envs, target. Three questions at most',
+    'c.build':'Builds and pushes the images on the best available worker',
+    'c.deploy':'build, then promote. The daily move on recette',
+    'c.promote':'Points an env at digests: <code>--from</code>, <code>--commit</code> or <code>--tag</code>. Never a rebuild',
+    'c.rollback':'Back to the previous digests, or to <code>--to</code>',
+    'c.status':'Desired versus running state, drift, workers. <code>--remote</code> asks the targets',
+    'c.logs':'Container logs from the target',
+    'c.adopt':'Writes <code>envs/&lt;env&gt;.yaml</code> from what the target runs today',
+    'c.release':'Git tag plus GitHub Release pointing at the digests, no Actions quota',
+    'c.target':'Registers a server; <code>--install-agent</code> installs the agent over ssh, no sudo',
+    'c.asetup':'Registers the MCP server with Claude Code or Cursor, drops the skill',
+    'c.arun':'The reconcile loop on the target. Never builds',
+    'c.worker':'Which build workers answer, and why not',
+    'c.doctor':'Every check with its fix: docker, registry login, repos, targets with <code>--remote</code>',
+    'c.ui':'Your projects in the browser, served by the binary on 127.0.0.1: deploy, logs, rollback, share, prod confirmed by typing its name',
+    'c.up':'From a project directory to a live recette in one command: init, target add, deploy; no server = this machine; <code>--domain</code> opens the front door',
+    'c.domain':'A public hostname per env: Caddy and a certificate on the box, or the routes to add to the proxy already holding 80/443',
+    'c.dnsconnect':'The DNS record set through the provider’s API (Cloudflare, Hostinger): diff, your <code>yes</code>, zone saved and read back, mail records never touched; then the certificate',
+    'c.recipe':'Dockerfile + compose (+ database, migration, backup) per stack: static, SPA, Node, Next.js, Laravel, Django, Rails, Go, Python, PHP; <code>init</code> uses them on a bare project',
+    'c.mcp':'MCP server on stdio, the six verbs',
+    'c.version':'Binary version',
+    'cmd.note':'The env is positional or <code>--env</code>: <code>promote prod --from recette</code> is <code>promote --env prod --from recette</code>. Short forms take the env right after the letter: <code>-d recette</code>.',
+    'fl.h':'Global flags',
+    'th.flag':'Flag', 'th.effect':'Effect',
+    'f.app':'Which app: a folder with <code>instadeploy.yaml</code>, or a name resolved in <code>./apps/&lt;name&gt;</code>. Default: the current folder',
+    'f.json':'Exactly one JSON document on stdout; progress lines go to stderr',
+    'f.dry':'Resolves everything (commit, digests, policies, plan) and touches nothing',
+    'f.ni':'Never prompts. A missing approval becomes exit 3, unless <code>--yes</code>',
+    'f.yes':'Counts as the human’s yes on <code>approval: human</code>. Refused on <code>approval: interactive</code>',
+    'f.quiet':'No progress lines',
+    'f.dirs':'The journal (<code>~/.local/state/instadeploy</code>) and the clean build checkouts (<code>~/.cache/instadeploy/src</code>)',
+    'ex.h':'Exit codes',
+    'th.code':'Code', 'th.meaning':'Meaning',
+    'e.0':'OK. The verb did what it says, or dry-run resolved everything',
+    'e.1':'Error: build failed, target unreachable, digest missing from the registry, dirty git tree',
+    'e.2':'Usage: unknown flag, env missing or given twice, invalid descriptor',
+    'e.3':'Approval required. Nothing touched the target; the JSON already carries the plan',
+    'e.4':'Health gate failed after <code>up</code>. With <code>auto_rollback</code>, the target is back on the previous digests',
+    'e.5':'Outside <code>policy.window</code>. <code>rollback</code> ignores the window',
+    'js.h':'One JSON: <code>status --remote --json</code>',
+    'js.p':'<code>drift</code> lists the services whose running image is not the desired artifact. <code>health</code> is <code>ok</code>, <code>degraded</code>, <code>down</code> or <code>unknown</code>.',
+    'door.full':'Full reference, every flag', 'door.mcp':'MCP', 'door.src':'source'
+  }
+};
+</script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>
